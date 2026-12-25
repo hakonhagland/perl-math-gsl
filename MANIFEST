@@ -39,6 +39,7 @@ lib/Math/GSL/Chebyshev.pm
 lib/Math/GSL/Combination.pm
 lib/Math/GSL/Complex.pm
 lib/Math/GSL/Const.pm
+lib/Math/GSL/DLL.pm
 lib/Math/GSL/Deriv.pm
 lib/Math/GSL/DHT.pm
 lib/Math/GSL/Diff.pm

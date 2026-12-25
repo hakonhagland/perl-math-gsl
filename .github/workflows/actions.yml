@@ -182,6 +182,52 @@ jobs:
           BASEDIR=$PWD
           cd $DISTDIR
           $BASEDIR/.github/scripts/build_and_test.sh
+  install-dist-linux-alien:
+    runs-on: ubuntu-latest
+    needs: [build-dist]
+    strategy:
+      fail-fast: false
+      matrix:
+        perl: [44, 36]
+        # No GSL is installed, so Math::GSL::Alien builds it
+    steps:
+      - uses: actions/checkout@v4
+      - name: set environment variables
+        env:
+          PERL_NAME: perl-5.${{ matrix.perl }}.0
+          PERL_DIR: ~/perl/${{ runner.os }}/5.${{ matrix.perl }}
+        run: |
+          ./.github/scripts/set_environment_variables.sh
+      - name: perl cache
+        env:
+          CACHE_KEY: ${{ runner.os }}-perl3-${{ matrix.perl }}
+        id: cache-perl
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.PERL_DIR }}
+          key: ${{ env.CACHE_KEY }}
+      - name: Download dist
+        env:
+          PERL_NAME: perl-5.${{ matrix.perl }}
+          PERL_DIR: ~/perl/${{runner.os}}/5.${{ matrix.perl }}
+        uses: actions/download-artifact@v4
+        with:
+          name: math_gsl_dist
+      - name: Download dist name
+        uses: actions/download-artifact@v4
+        with:
+          name: math_gsl_dist_name
+      - name: extract dist
+        run: |
+          DISTNAME=$(<math-gsl-dist-name.txt)
+          tar zxvf $DISTNAME
+          DISTDIR=$(perl -pe 's/\.tar.gz$//' <<<"$DISTNAME")
+          echo "DISTDIR=$DISTDIR" >> $GITHUB_ENV
+      - name: install perl modules and build and test
+        run: |
+          BASEDIR=$PWD
+          cd $DISTDIR
+          $BASEDIR/.github/scripts/build_and_test.sh
   install-dist-macos:
     runs-on: macos-latest
     needs: [build-dist]
@@ -231,3 +277,46 @@ jobs:
           BASEDIR=$PWD
           cd $DISTDIR
           $BASEDIR/.github/scripts/build_and_test.sh
+  install-dist-windows:
+    runs-on: windows-latest
+    needs: [build-dist]
+    strategy:
+      fail-fast: false
+      matrix:
+        perl: ["5.42", "5.40", "5.32"]
+        # No GSL is installed, so Math::GSL::Alien builds it
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Set up perl
+        uses: shogo82148/actions-setup-perl@v1
+        with:
+          perl-version: ${{ matrix.perl }}
+          distribution: strawberry
+      - name: Download dist
+        uses: actions/download-artifact@v4
+        with:
+          name: math_gsl_dist
+      - name: Download dist name
+        uses: actions/download-artifact@v4
+        with:
+          name: math_gsl_dist_name
+      - name: install perl modules and build and test
+        env:
+          # The default is so long that the GSL headers exceed the limit of 260
+          # characters for a path
+          PERL_CPANM_HOME: C:\cpanm
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          $dist = Get-Content math-gsl-dist-name.txt
+          tar -xzf $dist
+          cd ($dist -replace "\.tar\.gz$", "")
+          perl -V:archname
+          cpanm -n Module::Build
+          cpanm -vn Math::GSL::Alien@1.05
+          perl Build.PL
+          perl Build installdeps --cpan_client "cpanm -n"
+          perl Build
+          perl Build test
