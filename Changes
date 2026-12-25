@@ -1,5 +1,13 @@
 =head1 Math::GSL Changes
 
+=head1 v0.50 - December 2026
+
+    - Added support for GSL 2.9. Fixes issue #45, reported by bokutin
+    - Math::GSL::Rstat: export gsl_rstat_norm (GSL 2.8), and gsl_rstat_alloc2, gsl_rstat_quantile,
+      gsl_rstat_mad0, gsl_rstat_mad, gsl_rstat_cdf, and gsl_rstat_merge (GSL 2.9)
+    - The accessors for median_workspace_p in gsl_rstat_workspace are not available with GSL 2.9,
+      which removed this field
+
 =head1 v0.49 - July 2024
 
     - Fix Pod errors in Changes file
