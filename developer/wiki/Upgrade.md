@@ -99,6 +99,21 @@ version compared to the old such that the names/fields in the structure are
 different. Since swig generates accessor functions for the structures 
 it will typically also lead to failed tests.
 
+#### Older versions are wrapped from the new headers
+
+`./Build` generates the wrappers for all versions from the headers of the
+*installed* GSL. So after adding version X, the wrappers for X-1 must still
+compile against GSL X-1. To find what to add to `new`, build with X
+installed, then compile `xs/*_wrap.<X-1>.c` with the headers of X-1: each
+error names a function, variable, or struct member that is new in X.
+
+- Functions and variables: add them to `new` for version X.
+- A new struct member: add `[ '$ignore', '%$isvariable', '%$ismember', 'name' ]`.
+- A rewritten struct: keep the old header in `include/legacy/` and select it
+  with `MG_GSL_NUM_VERSION` in the `.i` file (see `swig/Rstat.i`).
+- A header split into several files: SWIG does not follow nested `#include`,
+  so add an `%include` for the new file (see `swig/SparseMatrix.i`).
+
 #### An example of a difficult case
 
 When upgrading from 2.5 to 2.6: For GSL 2.5 the header
