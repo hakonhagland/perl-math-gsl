@@ -42,7 +42,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        gsl: [2.8, 2.7, 2.6, 2.5, 2.4, 2.3]
+        gsl: [2.9, 2.8, 2.7, 2.6, 2.5, 2.4, 2.3]
         os: [ubuntu-latest]
     steps:
       - uses: actions/checkout@v4
@@ -69,7 +69,7 @@ jobs:
     needs: [build-gsl, build-perls]
     strategy:
       matrix:
-        gsl: [2.8]
+        gsl: [2.9]
         perl: [40]
         os: [ubuntu-latest]
     steps:
@@ -113,12 +113,12 @@ jobs:
         run: |
           ./.github/scripts/build_dist.sh
       - name: Save dist as artifact
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: math_gsl_dist
           path: ${{ env.MATH_GSL_DISTNAME }}
       - name: Save name of dist as artifact
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: math_gsl_dist_name
           path: math-gsl-dist-name.txt
@@ -128,7 +128,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        gsl: [2.8, 2.7, 2.6, 2.5, 2.4, 2.3]
+        gsl: [2.9, 2.8, 2.7, 2.6, 2.5, 2.4, 2.3]
         perl: [40, 38, 36, 34, 32]
     steps:
       - uses: actions/checkout@v4
@@ -162,11 +162,11 @@ jobs:
           PERL_DIR: ~/perl/${{runner.os}}/5.${{ matrix.perl }}
           GSL_NAME: gsl-${{ matrix.gsl }}
           GSL_DIR: ~/gsl/${{runner.os}}/gsl-${{ matrix.gsl }}
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
           name: math_gsl_dist
       - name: Download dist name
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
           name: math_gsl_dist_name
       - name: extract dist
@@ -210,11 +210,11 @@ jobs:
         env:
           PERL_NAME: perl-5.${{ matrix.perl }}
           PERL_DIR: ~/perl/${{runner.os}}/5.${{ matrix.perl }}
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
           name: math_gsl_dist
       - name: Download dist name
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
           name: math_gsl_dist_name
       - name: extract dist
