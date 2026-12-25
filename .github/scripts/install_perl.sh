@@ -22,12 +22,16 @@ fi
 tar xvf $TAR_NAME
 PERL_DIR2=$(perl -pe 's/\.tar$//' <<<$TAR_NAME)
 cd $PERL_DIR2
-sh Configure -des -Dprefix=$INSTALL_DIR -Dman1dir=none -Dman3dir=none
-make
-make install
+CONFIGURE_ARGS=(-des -Dprefix="$INSTALL_DIR" -Dman1dir=none -Dman3dir=none)
+if [[ $PERL_NAME =~ ^perl-5\.(32|34|36)\. ]] ; then
+    # Not valid C23, the default of gcc 15
+    CONFIGURE_ARGS+=(-Accflags=-std=gnu17)
+fi
+# Do not cache a broken perl
+sh Configure "${CONFIGURE_ARGS[@]}" && make && make install || exit 1
 export PATH=$INSTALL_DIR/bin:$PATH
 echo "PATH=$PATH" >> $GITHUB_ENV
 perl --version
 cpan -v
 cpan App::cpanminus
-
+[[ -x $INSTALL_DIR/bin/cpanm ]] || exit 1
