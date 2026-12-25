@@ -914,6 +914,7 @@ t/BLAS.t
 t/BSpline.t
 t/CBLAS.t
 t/CDF.t
+t/Callback.t
 t/Chebyshev.t
 t/Combination.t
 t/Complex.t
