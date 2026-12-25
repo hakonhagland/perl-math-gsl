@@ -38,8 +38,7 @@ check_alien_gsl_share_dir();
 $gsl_conf = check_gsl_version_gsl_config();
 $gsl_conf = check_gsl_version_alien_gsl() if not $gsl_conf;
 $gsl_conf = check_gsl_version_pkgconfig() if not $gsl_conf;
-# Unlike gsl-config, this includes the rpath to the share directory
-$gsl_conf->{gsl_libs} = Math::GSL::Alien->libs if is_alien_share( $gsl_conf->{gsl_prefix} );
+use_alien_share( $gsl_conf ) if is_alien_share( $gsl_conf->{gsl_prefix} );
 
 my ($major,$minor,$tiny) = split /\./, $gsl_conf->{gsl_version};
 my $ccflags = $gsl_conf->{gsl_cflags};
@@ -323,8 +322,24 @@ END
 sub is_alien_share {
     my ($prefix) = @_;
     return if Math::GSL::Alien->install_type ne "share";
-    return if !defined $prefix || !-d $prefix;
+    return if !defined $prefix;
+    return 1 if $prefix eq Math::GSL::Alien->runtime_prop->{prefix};
+    return if !-d $prefix;
     return realpath($prefix) eq realpath( Math::GSL::Alien->dist_dir );
+}
+
+# Unlike gsl-config, Math::GSL::Alien includes the rpath, and knows where it is
+# if it is used from blib, before it is installed
+sub use_alien_share {
+    my ($conf) = @_;
+    my $prefix   = Math::GSL::Alien->runtime_prop->{prefix};
+    my $dist_dir = Math::GSL::Alien->dist_dir;
+    my $libs     = Math::GSL::Alien->libs;
+    # Also find it where it will be installed
+    my @rpath = map { s/\Q$dist_dir\E/$prefix/ ? $_ : () } $libs =~ /(-Wl,-rpath,\S+)/g;
+    $conf->{gsl_libs}   = $prefix eq $dist_dir ? $libs : join ' ', $libs, @rpath;
+    $conf->{gsl_cflags} = Math::GSL::Alien->cflags;
+    $conf->{gsl_prefix} = $dist_dir;
 }
 
 sub check_alien_gsl_share_dir {
