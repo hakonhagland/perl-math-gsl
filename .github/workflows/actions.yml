@@ -294,8 +294,6 @@ jobs:
         with:
           perl-version: ${{ matrix.perl }}
           distribution: strawberry
-      - name: Install the tools for configure
-        run: C:\msys64\usr\bin\pacman -S --noconfirm --needed m4 make diffutils
       - name: Download dist
         uses: actions/download-artifact@v4
         with:
@@ -306,7 +304,9 @@ jobs:
           name: math_gsl_dist_name
       - name: install perl modules and build and test
         env:
-          PERL_ALIEN_MSYS_BIN: C:\msys64\usr\bin
+          # The default is so long that the GSL headers exceed the limit of 260
+          # characters for a path
+          PERL_CPANM_HOME: C:\cpanm
         run: |
           $ErrorActionPreference = "Stop"
           $PSNativeCommandUseErrorActionPreference = $true
