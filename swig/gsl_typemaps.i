@@ -1,6 +1,11 @@
 %include "system.i"
 %include "gsl/gsl_nan.h"
 
+/* "use" is done at compile time, so before the bootstrap that loads GSL */
+%perlcode %{
+use Math::GSL::DLL;
+%}
+
 #if defined GSL_MAJOR_VERSION
 # if GSL_MAJOR_VERSION == 1
 #  if defined GSL_MINOR_VERSION && (GSL_MINOR_VERSION >= 12)
